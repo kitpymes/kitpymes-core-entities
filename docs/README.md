@@ -400,6 +400,23 @@ public abstract class ValueObjectBase : INotMapped
 }
 ```
 
+Leer de la base sin volver a validar (desde la 3.1.0; lo implementan Email, Name, Subdomain y TenantName):
+
+```cs
+public interface IStoredValueObject<TSelf, TValue>
+    where TSelf : ValueObjectBase, IStoredValueObject<TSelf, TValue>
+{
+    TValue? Value { get; }
+
+    static abstract TSelf FromStored(TValue? value);
+}
+
+// Sólo a través de un genérico: Email.FromStored(...) no compila.
+static TVo Read<TVo>(string? value)
+    where TVo : ValueObjectBase, IStoredValueObject<TVo, string>
+    => TVo.FromStored(value);
+```
+
 ```cs
 public sealed class Address : ValueObjectBase
 {
