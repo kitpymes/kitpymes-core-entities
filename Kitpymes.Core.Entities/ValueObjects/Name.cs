@@ -18,7 +18,7 @@ public sealed class Name : ValueObjectBase, IStoredValueObject<Name, string>
 {
     private Name() { }
 
-    private Name(string? name) => Change(name);
+    private Name(string? name) => Value = name.ToThrowIfNotName();
 
     /// <summary>
     /// Obtiene un nombre vacio.
@@ -49,12 +49,6 @@ public sealed class Name : ValueObjectBase, IStoredValueObject<Name, string>
     /// <param name="value">El valor leído de la base.</param>
     /// <returns>Name.</returns>
     static Name IStoredValueObject<Name, string>.FromStored(string? value) => new () { Value = value };
-
-    /// <summary>
-    /// Modifica el nombre.
-    /// </summary>
-    /// <param name="name">Nombre nuevo.</param>
-    public void Change(string? name) => Value = name.ToThrowIfNotName();
 
     /// <summary>
     /// Devuelve el nombre.

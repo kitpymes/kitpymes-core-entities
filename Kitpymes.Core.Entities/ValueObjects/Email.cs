@@ -18,7 +18,7 @@ public sealed class Email : ValueObjectBase, IStoredValueObject<Email, string>
 {
     private Email() { }
 
-    private Email(string? email) => Change(email);
+    private Email(string? email) => Value = email.ToThrowIfNotEmail();
 
     /// <summary>
     /// Obtiene un correo electronico vacio.
@@ -49,12 +49,6 @@ public sealed class Email : ValueObjectBase, IStoredValueObject<Email, string>
     /// <param name="value">El valor leído de la base.</param>
     /// <returns>Email.</returns>
     static Email IStoredValueObject<Email, string>.FromStored(string? value) => new () { Value = value };
-
-    /// <summary>
-    /// Modifica el correo elecronico.
-    /// </summary>
-    /// <param name="email">Nuevo correo elecronico.</param>
-    public void Change(string? email) => Value = email.ToThrowIfNotEmail();
 
     /// <summary>
     /// Devuelve el email.

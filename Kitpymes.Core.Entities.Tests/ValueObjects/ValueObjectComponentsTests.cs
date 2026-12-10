@@ -223,16 +223,6 @@ namespace Kitpymes.Core.Entities.Tests.ValueObjects
         }
 
         [TestMethod]
-        public void Subdomain_Change_Keeps_Case()
-        {
-            var subdomain = Subdomain.Create("a");
-
-            subdomain.Change("Mi-Sub");
-
-            Assert.AreEqual("Mi-Sub", subdomain.Value);
-        }
-
-        [TestMethod]
         [DataRow("kit-01")]
         [DataRow("kit 01")]
         [DataRow("kitñ")]
@@ -242,7 +232,7 @@ namespace Kitpymes.Core.Entities.Tests.ValueObjects
             var exception = Assert.ThrowsExactly<ArgumentException>(() => TenantName.Create(tenantName));
 
             Assert.AreEqual("tenantName", exception.ParamName);
-            StringAssert.StartsWith(exception.Message, "Only numbers, letters and underscore are allowed");
+            StringAssert.StartsWith(exception.Message, "Sólo se admiten números, letras y guion bajo.");
         }
 
         [TestMethod]
@@ -251,7 +241,7 @@ namespace Kitpymes.Core.Entities.Tests.ValueObjects
             var exception = Assert.ThrowsExactly<ArgumentNullException>(() => TenantName.Create(null));
 
             Assert.AreEqual("tenantName", exception.ParamName);
-            StringAssert.StartsWith(exception.Message, "Only numbers, letters and underscore are allowed");
+            StringAssert.StartsWith(exception.Message, "Sólo se admiten números, letras y guion bajo.");
         }
     }
 }

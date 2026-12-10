@@ -676,8 +676,6 @@ public sealed class Email : ValueObjectBase
     [return: NotNull]
     public static Email Create(string? email) => new Email(email);
 
-    public void Change(string? email) => Value = email.ToIsEmailThrow(nameof(email));
-
     public override string ToString() {}
 
     public string? ToNormalize() {}
@@ -754,8 +752,6 @@ public sealed class Name : ValueObjectBase
     [return: NotNull]
     public static Name Create(string? name) {}
 
-    public void Change(string? name) {}
-
     public override string ToString() {}
 
     public string? ToNormalize() {}
@@ -792,8 +788,6 @@ public sealed class Subdomain : ValueObjectBase
 
     [return: NotNull]
     public static Subdomain Create(string? subdomain) {}
-
-    public void Change(string? subdomain) {}
 
     public override string ToString() {}
 }
@@ -834,8 +828,6 @@ public sealed class TenantName : ValueObjectBase
 
     [return: NotNull]
     public static TenantName Create(string? name) {}
-
-    public void Change(string? name) {}
 
     public override string ToString() {}
 }
