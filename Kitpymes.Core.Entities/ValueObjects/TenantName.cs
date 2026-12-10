@@ -15,7 +15,7 @@ using Kitpymes.Core.Entities.Internal;
 /// <summary>
 /// Objeto de valor para nombres de tenants.
 /// </summary>
-public sealed class TenantName : ValueObjectBase
+public sealed class TenantName : ValueObjectBase, IStoredValueObject<TenantName, string>
 {
     private TenantName() { }
 
@@ -43,6 +43,13 @@ public sealed class TenantName : ValueObjectBase
     /// <returns>Name | ArgumentException.</returns>
     [return: NotNull]
     public static TenantName Create(string? tenantName) => new (tenantName);
+
+    /// <summary>
+    /// Reconstruye el valor guardado tal cual, sin validar (ver <see cref="IStoredValueObject{TSelf, TValue}"/>).
+    /// </summary>
+    /// <param name="value">El valor leído de la base.</param>
+    /// <returns>TenantName.</returns>
+    static TenantName IStoredValueObject<TenantName, string>.FromStored(string? value) => new () { Value = value };
 
     /// <summary>
     /// Modifica el nombre.

@@ -1,3 +1,14 @@
+# v.3.1.0
+Versión menor: añade una forma de leer de la base un objeto de valor sin volver a validarlo. Sin cambios en lo que ya existía.
+
+## Añadido
+- IStoredValueObject<TSelf, TValue>: objeto de valor de una sola columna que se puede reconstruir tal como se guardó. La implementan Email, Name, Subdomain y TenantName (columna string).
+- FromStored(valor): devuelve el objeto con Value exactamente igual al guardado, sin validar ni normalizar y sin lanzar (también con null). Si el valor ya está como lo deja Create, el resultado es igual al de Create (igualdad y hash); ojo: Subdomain.Create pasa a minúsculas y FromStored no (FromStored("Acme") no es igual a Subdomain.Create("Acme")), porque Change no las pasa y en la base puede haber mayúsculas. Está implementado de forma explícita: Email.FromStored(...) no compila; se llama a través de un genérico restringido a la interfaz, por ejemplo en un HasConversion de EF Core.
+- Para qué: las reglas cambian entre versiones (la del correo se endurece en la próxima mayor). Un valor guardado con una regla anterior no debe impedir leer la fila. Para crear o cambiar un valor, Create y Change, que validan.
+
+## Interno
+- La validación de paquete compara con la 3.0.1 (antes, con la 2.0.0); fuera CompatibilitySuppressions.xml, que eran las roturas aceptadas de la 3.0.0.
+
 # v.3.0.1
 Parche: la regla del correo (Email.Create y Email.Change) rechazaba correos válidos. Es la misma regla que Kitpymes.Core.Shared 2.1.2 (los tests comparan la cadena y una lista de casos con la de Shared). Sólo amplía: todo lo que aceptaba la sigue aceptando. Hay que subir juntas Kitpymes.Core.Shared 2.1.2, Kitpymes.Core.Validations 3.0.1 y Kitpymes.Core.Entities 3.0.1: con una sin subir, un correo que el validador deja pasar puede hacer lanzar a Email.Create (un 500 en vez de un 400).
 
