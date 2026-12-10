@@ -35,7 +35,15 @@ using System.Threading;
 /// </summary>
 internal static class InternalExtensions
 {
-    private const string ForEmail = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+    // La misma cadena que Regexp.ForEmail de Kitpymes.Core.Shared 2.1.2 (los tests lo comparan): la regla simple de
+    // formato o la anterior (hasta la 4.0.0, para no rechazar correos ya aceptados).
+    private const string ForEmail = "(?:" + EmailLegacy + ")|(?:" + EmailRule + ")";
+
+    private const string EmailRule = "^" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+$";
+
+    private const string EmailLegacy = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+
+    private const string EmailPart = @"[^\s\x85\uFEFF\x00-\x1F\x7F-\x9F\u00AD\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFFF9-\uFFFB\uD800-\uDFFF\uE000-\uF8FF@""\(\),:;<>\[\]\\.]+";
 
     private const string ForName = @"^[a-zA-Z áàäâãÁÀÄÂÃÅéèëêÉÈËÊíìïîÍÌÏÎóòöôõøÓÒÖÔÕúùüûÚÙÜÛçÇħñÑ]*$";
 
