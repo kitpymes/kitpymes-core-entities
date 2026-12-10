@@ -14,7 +14,7 @@ using Kitpymes.Core.Entities.Internal;
 /// <summary>
 /// Objeto de valor para subdominios.
 /// </summary>
-public sealed class Subdomain : ValueObjectBase
+public sealed class Subdomain : ValueObjectBase, IStoredValueObject<Subdomain, string>
 {
     private Subdomain() { }
 
@@ -42,6 +42,9 @@ public sealed class Subdomain : ValueObjectBase
     /// <returns>Subdomain | ArgumentException.</returns>
     [return: NotNull]
     public static Subdomain Create(string? subdomain) => new (subdomain.ToThrowIfNotSubdomain().ToLower());
+
+    /// <inheritdoc/>
+    static Subdomain IStoredValueObject<Subdomain, string>.FromStored(string? value) => new () { Value = value };
 
     /// <summary>
     /// Modifica un subdominio.

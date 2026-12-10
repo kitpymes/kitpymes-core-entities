@@ -14,7 +14,7 @@ using Kitpymes.Core.Entities.Internal;
 /// <summary>
 /// Objeto de valor para los emails.
 /// </summary>
-public sealed class Email : ValueObjectBase
+public sealed class Email : ValueObjectBase, IStoredValueObject<Email, string>
 {
     private Email() { }
 
@@ -42,6 +42,9 @@ public sealed class Email : ValueObjectBase
     /// <returns>Email | ArgumentException.</returns>
     [return: NotNull]
     public static Email Create(string? email) => new (email);
+
+    /// <inheritdoc/>
+    static Email IStoredValueObject<Email, string>.FromStored(string? value) => new () { Value = value };
 
     /// <summary>
     /// Modifica el correo elecronico.
