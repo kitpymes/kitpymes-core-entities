@@ -19,7 +19,7 @@ public sealed class TenantName : ValueObjectBase, IStoredValueObject<TenantName,
 {
     private TenantName() { }
 
-    private TenantName(string? tenantName) => Change(tenantName);
+    private TenantName(string? tenantName) => Value = Validate(tenantName);
 
     /// <summary>
     /// Obtiene un nombre vacio.
@@ -52,24 +52,6 @@ public sealed class TenantName : ValueObjectBase, IStoredValueObject<TenantName,
     static TenantName IStoredValueObject<TenantName, string>.FromStored(string? value) => new () { Value = value };
 
     /// <summary>
-    /// Modifica el nombre.
-    /// </summary>
-    /// <param name="tenantName">Nombre nuevo a cambiar.</param>
-    /// <exception cref="ArgumentNullException">Si el nombre es nulo.</exception>
-    /// <exception cref="ArgumentException">Si está vacío o tiene caracteres que no son letras sin acento, números o guion bajo.</exception>
-    public void Change(string? tenantName)
-    {
-        const string message = "Only numbers, letters and underscore are allowed";
-
-        if (tenantName is null)
-        {
-            throw new ArgumentNullException(nameof(tenantName), message);
-        }
-
-        Value = tenantName.ToIsRegexMatch(@"^[_a-zA-Z0-9]*$") ? tenantName : throw new ArgumentException(message, nameof(tenantName));
-    }
-
-    /// <summary>
     /// Devuelve el nombre.
     /// </summary>
     /// <returns>string.</returns>
@@ -85,5 +67,22 @@ public sealed class TenantName : ValueObjectBase, IStoredValueObject<TenantName,
     protected override IEnumerable<object?> GetEqualityComponents()
     {
         yield return Value;
+    }
+
+    /// <summary>
+    /// Valida el nombre del inquilino: sólo números, letras y guion bajo.
+    /// </summary>
+    /// <param name="tenantName">Nombre del inquilino.</param>
+    /// <returns>El nombre.</returns>
+    private static string Validate(string? tenantName)
+    {
+        const string message = "Sólo se admiten números, letras y guion bajo.";
+
+        if (tenantName is null)
+        {
+            throw new ArgumentNullException(nameof(tenantName), message);
+        }
+
+        return tenantName.ToIsRegexMatch(@"^[_a-zA-Z0-9]*$") ? tenantName : throw new ArgumentException(message, nameof(tenantName));
     }
 }

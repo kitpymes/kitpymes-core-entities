@@ -83,7 +83,7 @@ public class StatusEnum : EnumerationBase
     {
         if (status is null || (status != Active.ToString() && status != Inactive.ToString()))
         {
-            throw new ArgumentException($"{nameof(status)} not found.", nameof(status));
+            throw new ArgumentException($"{nameof(status)} no encontrado.", nameof(status));
         }
 
         return status == Active.ToString() ? Active : Inactive;
@@ -105,7 +105,7 @@ public class StatusEnum : EnumerationBase
     {
         if (status is null || (status != Active.ToString() && status != Inactive.ToString()))
         {
-            throw new ArgumentException($"{nameof(status)} not found.", nameof(status));
+            throw new ArgumentException($"{nameof(status)} no encontrado.", nameof(status));
         }
 
         return status == Active.ToString();

@@ -18,7 +18,7 @@ public sealed class Subdomain : ValueObjectBase, IStoredValueObject<Subdomain, s
 {
     private Subdomain() { }
 
-    private Subdomain(string? subdomain) => Change(subdomain);
+    private Subdomain(string? subdomain) => Value = subdomain.ToThrowIfNotSubdomain();
 
     /// <summary>
     /// Obtiene un subdominio vacio.
@@ -49,12 +49,6 @@ public sealed class Subdomain : ValueObjectBase, IStoredValueObject<Subdomain, s
     /// <param name="value">El valor leído de la base.</param>
     /// <returns>Subdomain.</returns>
     static Subdomain IStoredValueObject<Subdomain, string>.FromStored(string? value) => new () { Value = value };
-
-    /// <summary>
-    /// Modifica un subdominio.
-    /// </summary>
-    /// <param name="subdomain">Subdominio nuevo.</param>
-    public void Change(string? subdomain) => Value = subdomain.ToThrowIfNotSubdomain();
 
     /// <summary>
     /// Devuelve el subdomain.
