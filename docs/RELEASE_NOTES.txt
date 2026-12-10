@@ -1,3 +1,24 @@
+# v.4.0.0
+Versión mayor: la regla del correo deja de aceptar lo que sólo aceptaba la anterior, y los objetos de valor de una columna (Email, Name, Subdomain, TenantName) dejan de poder cambiar después de creados. Abajo, qué cambia y cómo migrar desde la 3.1.0.
+
+## Cambios incompatibles y cómo migrar
+
+1. Email.Create más estricto, la misma regla que Kitpymes.Core.Shared 3.0.0 y Kitpymes.Core.Validations 4.0.0. Ya no se aceptan (lanza ArgumentException):
+   - un punto al principio de la parte local o dos seguidos (.ana@empresa.com, an..a@empresa.com);
+   - un salto de línea al final;
+   - más de 64 caracteres antes de la @ o más de 254 en total (RFC 5321).
+   Todo lo demás que aceptaba la 3.1.0 se sigue aceptando.
+   Cómo migrar: los correos ya guardados que no pasan se leen con FromStored (desde la 3.1.0), no con Create: en un HasConversion de EF Core, leer con FromStored a través de un genérico restringido a IStoredValueObject<TSelf, TValue>. Antes de subir, buscar esos correos en la base y decidir qué hacer al editarlos (Create lanzará). Subir a la vez Shared 3.0.0 y Validations 4.0.0 (con una sin subir, el validador y Email.Create no coinciden). Recortar espacios y saltos de línea antes de crear.
+
+2. Fuera Change en Email, Name, Subdomain y TenantName. Cambiaba el objeto en sitio: rompía la semántica de valor (dos entidades que compartían el mismo objeto cambiaban a la vez, y EF Core con HasConversion no detectaba el cambio), y Subdomain.Change no pasaba a minúsculas como Create. Los demás objetos de valor (Address, Currency...) ya devolvían uno nuevo.
+   Antes: user.Email.Change("nuevo@empresa.es");
+   Después: user.Email = Email.Create("nuevo@empresa.es");   // la propiedad de la entidad necesita un set (privado vale)
+   Ojo: Subdomain.Create pasa a minúsculas; Change no lo hacía. Quien usaba Change para guardar un subdominio con mayúsculas ahora lo guarda en minúsculas.
+
+3. Mensajes en español (no son contrato, pero quien los compara tiene que cambiarlos):
+   - TenantName: "Only numbers, letters and underscore are allowed" pasa a "Sólo se admiten números, letras y guion bajo."
+   - StatusEnum.ToEnum/ToBool con un estado que no existe: "status not found." pasa a "status no encontrado."
+
 # v.3.1.0
 Versión menor: añade una forma de leer de la base un objeto de valor sin volver a validarlo. Sin cambios en lo que ya existía.
 

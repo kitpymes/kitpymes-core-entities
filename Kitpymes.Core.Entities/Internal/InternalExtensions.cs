@@ -35,13 +35,15 @@ using System.Threading;
 /// </summary>
 internal static class InternalExtensions
 {
-    // La misma cadena que Regexp.ForEmail de Kitpymes.Core.Shared 2.1.2 (los tests lo comparan): la regla anterior
-    // (primero; hasta la 4.0.0, para no rechazar correos ya aceptados) o la regla simple de formato.
-    private const string ForEmail = "(?:" + EmailLegacy + ")|(?:" + EmailRule + ")";
+    // La misma cadena que Regexp.ForEmail de Kitpymes.Core.Shared 3.0.0 (los tests lo comparan): la regla de formato.
+    // Las longitudes (RFC 5321) y el salto de línea final que deja pasar $ se comprueban aparte (ToThrowIfNotEmail).
+    private const string ForEmail = EmailRule;
+
+    private const int EmailMaxLength = 254;
+
+    private const int EmailLocalPartMaxLength = 64;
 
     private const string EmailRule = "^" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+$";
-
-    private const string EmailLegacy = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
 
     private const string EmailPart = @"[^\s\x85\uFEFF\x00-\x1F\x7F-\x9F\u00AD\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFFF9-\uFFFB\uD800-\uDFFF\uE000-\uF8FF@""\(\),:;<>\[\]\\.]+";
 
@@ -181,7 +183,17 @@ internal static class InternalExtensions
     /// <param name="argumentName">Nombre del argumento.</param>
     /// <returns>El argumento.</returns>
     internal static string ToThrowIfNotEmail([NotNull] this string? argument, [CallerArgumentExpression(nameof(argument))] string? argumentName = null)
-        => argument.ToThrowIfNotMatch(ForEmail, argumentName);
+    {
+        if (argument is not null
+            && (argument.Length > EmailMaxLength
+                || argument.IndexOf('@', StringComparison.Ordinal) > EmailLocalPartMaxLength
+                || argument.EndsWith('\n')))
+        {
+            throw new ArgumentException(Messages.InvalidFormat(argumentName), argumentName);
+        }
+
+        return argument.ToThrowIfNotMatch(ForEmail, argumentName);
+    }
 
     /// <summary>
     /// Lanza una excepción si el argumento no es un subdominio válido (letras, números, guion, punto y guion bajo).

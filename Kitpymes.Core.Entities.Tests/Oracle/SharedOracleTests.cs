@@ -9,11 +9,27 @@ using System.Globalization;
 namespace Kitpymes.Core.Entities.Tests.Oracle
 {
     // Entities 3.0.0 ya no depende de Kitpymes.Core.Shared: copia internamente lo que usaba.
-    // Estos tests comparan con Shared (2.1.2 desde la 3.0.1, por la regla del correo): las mismas entradas se aceptan
-    // o se rechazan igual y con el mismo mensaje. Sólo cambia la excepción (de SharedException a las de .NET).
+    // Estos tests comparan con Shared: las mismas entradas se aceptan o se rechazan igual y con el mismo mensaje. Sólo
+    // cambia la excepción (de SharedException a las de .NET). La regla del correo de la 4.0.0 es la de Shared 3.0.0: la
+    // regla simple de la 2.1.2 (privada allí; los tests usan Shared 2.1.2), con los límites de longitud y sin salto de
+    // línea al final. Con Shared 3.0.0, comparar con Regexp.ForEmail y ToIsEmail.
     [TestClass]
     public class SharedOracleTests
     {
+        private static readonly string SharedEmailRule = (string)typeof(Regexp)
+            .GetField("EmailRule", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+            .GetRawConstantValue()!;
+
+        private static bool SharedIsEmail(string? value)
+            => value is not null
+                && value.Length <= 254
+                && value.IndexOf('@', StringComparison.Ordinal) <= 64
+                && !value.EndsWith('\n')
+                && System.Text.RegularExpressions.Regex.IsMatch(value, SharedEmailRule, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        // El mensaje de Shared para un correo que no vale (no lleva el valor): el de un caso que rechazan las dos reglas.
+        private static string? ForSharedRejection(string? value) => value is null || !value.ToIsEmail() ? value : "no-es-un-correo";
+
         private static string SharedMessage(Action action)
         {
             try
@@ -106,13 +122,13 @@ namespace Kitpymes.Core.Entities.Tests.Oracle
         [DataRow(null)]
         public void Email_Accepts_And_Rejects_Like_Shared(string? email)
         {
-            if (email.ToIsEmail())
+            if (SharedIsEmail(email))
             {
                 Assert.AreEqual(email, Email.Create(email).Value);
             }
             else
             {
-                AssertSameRejection(email, () => Email.Create(email), () => email.ToThrowIfNotEmail("email"), "email");
+                AssertSameRejection(email, () => Email.Create(email), () => ForSharedRejection(email).ToThrowIfNotEmail("email"), "email");
             }
         }
 
@@ -137,7 +153,7 @@ namespace Kitpymes.Core.Entities.Tests.Oracle
 
             for (var i = 0; i < emails.Length; i++)
             {
-                if (emails[i].ToIsEmail())
+                if (SharedIsEmail(emails[i]))
                 {
                     Assert.AreEqual(emails[i], Email.Create(emails[i]).Value, "Caso número " + i);
                 }
@@ -156,7 +172,7 @@ namespace Kitpymes.Core.Entities.Tests.Oracle
             var field = typeof(Email).Assembly.GetType("Kitpymes.Core.Entities.Internal.InternalExtensions")!
                 .GetField("ForEmail", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
 
-            Assert.AreEqual(Regexp.ForEmail, field.GetRawConstantValue());
+            Assert.AreEqual(SharedEmailRule, field.GetRawConstantValue());
         }
 
         [TestMethod]
