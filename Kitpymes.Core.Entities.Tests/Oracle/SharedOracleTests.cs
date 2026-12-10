@@ -9,7 +9,7 @@ using System.Globalization;
 namespace Kitpymes.Core.Entities.Tests.Oracle
 {
     // Entities 3.0.0 ya no depende de Kitpymes.Core.Shared: copia internamente lo que usaba.
-    // Estos tests comparan con Shared 2.0.1 (la versión que usaba la 2.0.0): las mismas entradas se aceptan
+    // Estos tests comparan con Shared (2.1.2 desde la 3.0.1, por la regla del correo): las mismas entradas se aceptan
     // o se rechazan igual y con el mismo mensaje. Sólo cambia la excepción (de SharedException a las de .NET).
     [TestClass]
     public class SharedOracleTests
@@ -25,7 +25,7 @@ namespace Kitpymes.Core.Entities.Tests.Oracle
                 return exception.Message;
             }
 
-            Assert.Fail("Shared 2.0.1 no lanzó SharedException.");
+            Assert.Fail("Shared no lanzó SharedException.");
             return string.Empty;
         }
 
@@ -60,6 +60,47 @@ namespace Kitpymes.Core.Entities.Tests.Oracle
         [DataRow("ana kitpymes.com")]
         [DataRow("ana@kitpymes.comercial")]
         [DataRow("ñ@kitpymes.com")]
+        [DataRow("ana+facturas@gmail.com")]
+        [DataRow("ana@dominio.info")]
+        [DataRow("ana@estudio.travel")]
+        [DataRow("ana@tienda.online")]
+        [DataRow("ana@empresa.com.ar")]
+        [DataRow("ana@ayto.gob.es")]
+        [DataRow("ana@uni.ac.uk")]
+        [DataRow("ana@mail.empresa.com")]
+        [DataRow("ana@a.b.c.empresa.es")]
+        [DataRow("o'neil@empresa.ie")]
+        [DataRow("ana_lopez-g@empresa.es")]
+        [DataRow("ANA@EMPRESA.ES")]
+        [DataRow("ana@xn--and-6ma2c.com")]
+        [DataRow("1234@empresa.es")]
+        [DataRow("a@b.co")]
+        [DataRow("ana.lopez@empresa.es")]
+        [DataRow("josé@empresa.es")]
+        [DataRow("ana@ñandú.es")]
+        [DataRow("a@b.c")]
+        [DataRow("taro.@docomo.ne.jp")]
+        [DataRow("ana@-empresa.com")]
+        [DataRow("ana@empresa-.com")]
+        [DataRow("ana")]
+        [DataRow("a@b@c.com")]
+        [DataRow("ana@empresa")]
+        [DataRow("ana@.com")]
+        [DataRow("ana@empresa.")]
+        [DataRow("ana@empresa..com")]
+        [DataRow(".ana@empresa.com")]
+        [DataRow("ana..@empresa.com")]
+        [DataRow("an..a@empresa.com")]
+        [DataRow("@empresa.com")]
+        [DataRow("ana lopez@empresa.com")]
+        [DataRow(" ana@empresa.com")]
+        [DataRow("ana@empresa.com ")]
+        [DataRow("<ana@empresa.com>")]
+        [DataRow("Ana <ana@empresa.com>")]
+        [DataRow("a,b@empresa.com")]
+        [DataRow("\"ana\"@empresa.com")]
+        [DataRow("ana@[1.2.3.4]")]
+        [DataRow("ana;b@empresa.com")]
         [DataRow("")]
         [DataRow("   ")]
         [DataRow(null)]
@@ -73,6 +114,49 @@ namespace Kitpymes.Core.Entities.Tests.Oracle
             {
                 AssertSameRejection(email, () => Email.Create(email), () => email.ToThrowIfNotEmail("email"), "email");
             }
+        }
+
+        // Los casos de la regla del correo que no caben en DataRow (saltos de línea, control, invisibles).
+        [TestMethod]
+        public void Email_Control_And_Invisible_Like_Shared()
+        {
+            var emails = new[]
+            {
+                "ana@empresa.com\n",
+                "ana@empresa.com\r\nBcc: otro@empresa.com",
+                "ana\t@empresa.com",
+                "ana\u0000@empresa.com",
+                "ana@empresa.com\u00A0",
+                "ana@empresa.com\u2028",
+                "ana\u200B@empresa.com",
+                "ana@\u202Emoc.asrepme",
+                "\uFEFFana@empresa.com",
+                "ana\u00AD@empresa.com",
+                "ana\uD800@empresa.com",
+            };
+
+            for (var i = 0; i < emails.Length; i++)
+            {
+                if (emails[i].ToIsEmail())
+                {
+                    Assert.AreEqual(emails[i], Email.Create(emails[i]).Value, "Caso número " + i);
+                }
+                else
+                {
+                    Assert.ThrowsExactly<ArgumentException>(() => Email.Create(emails[i]), "Caso número " + i);
+                }
+            }
+        }
+
+        // La regla del correo es la misma cadena que la de Shared, con las mismas opciones (las muestras de arriba
+        // son la segunda red).
+        [TestMethod]
+        public void Email_Is_The_Same_Rule_As_Shared()
+        {
+            var field = typeof(Email).Assembly.GetType("Kitpymes.Core.Entities.Internal.InternalExtensions")!
+                .GetField("ForEmail", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+
+            Assert.AreEqual(Regexp.ForEmail, field.GetRawConstantValue());
         }
 
         [TestMethod]
