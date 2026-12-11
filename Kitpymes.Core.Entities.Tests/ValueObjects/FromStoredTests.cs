@@ -119,5 +119,15 @@ namespace Kitpymes.Core.Entities.Tests.ValueObjects
                 Assert.IsFalse(type.GetMethods().Any(m => m.Name == "FromStored"), $"{type.Name}.FromStored se puede llamar sin el genérico.");
             }
         }
+
+        // Lo guardado puede traer caracteres que Create no admite: al normalizar un nombre se quitan todos,
+        // también la arroba, que sólo se conserva al normalizar un correo.
+        [TestMethod]
+        public void ToNormalize_Passing_StoredNameWithAt_Returns_WithoutAt()
+        {
+            Assert.AreEqual("AnaPerez", Stored<Name>("Ana@Perez").ToNormalize());
+            Assert.AreEqual("AcmeSL", Stored<TenantName>("Acme@SL").ToNormalize());
+            Assert.AreEqual("ana@kitpymescom", Stored<Email>("ana@kitpymes.com").ToNormalize());
+        }
     }
 }
