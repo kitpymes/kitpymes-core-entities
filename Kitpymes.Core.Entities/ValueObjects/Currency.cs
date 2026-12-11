@@ -335,10 +335,15 @@ public sealed class Currency : ValueObjectBase
     /// <remarks>Sin datos de globalización (<c>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT</c>) sólo existe la cultura invariante,
     /// que se descarta: devuelve null.</remarks>
     public static CultureInfo? GetCultureInfo(CodeName code)
-    => CultureInfo
-        .GetCultures(CultureTypes.SpecificCultures)
+    {
+        var cultures = CultureInfo.GetCultures(CultureTypes.SpecificCultures);
+
+        // Stryker disable once Logical : con datos de globalización (ICU), GetCultures(SpecificCultures) no da culturas
+        // neutras ni sin nombre, así que el filtro sólo actúa sin ellos (modo invariante), que un test no puede activar.
+        return cultures
             .Where(c => !c.IsNeutralCulture && !string.IsNullOrWhiteSpace(c.Name))
-                .FirstOrDefault(culture => new RegionInfo(culture.Name).ISOCurrencySymbol == code.ToString());
+            .FirstOrDefault(culture => new RegionInfo(culture.Name).ISOCurrencySymbol == code.ToString());
+    }
 
     /// <summary>
     /// Modifica el tipo de moneda.
